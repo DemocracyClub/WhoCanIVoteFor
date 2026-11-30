@@ -1128,7 +1128,7 @@ class TestPostcodeBoundaryReviewView(TestCase):
     @vcr.use_cassette("fixtures/vcr_cassettes/test_br_postcode_view.yaml")
     def test_postcode_view(self):
         response = self.client.get(
-            "/elections/E06000002/TS2%201YE/boundary_changes/", follow=True
+            "/boundary_changes/MDB/844/TS2%201YE/", follow=True
         )
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(
@@ -1140,7 +1140,9 @@ class TestPostcodeBoundaryReviewView(TestCase):
     )
     def test_postcode_view_with_invalid_postcode(self):
         # TE1 2ST passes postcode format validation but doesn't exist so DevsDcAPI returns a 400
-        response = self.client.get("/elections/TE1 2ST", follow=True)
+        response = self.client.get(
+            "/boundary_changes/MDB/844/TE1 2ST/", follow=True
+        )
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "home.html")
@@ -1152,7 +1154,7 @@ class TestPostcodeBoundaryReviewView(TestCase):
     @vcr.use_cassette("fixtures/vcr_cassettes/test_br_uprn_view.yaml")
     def test_uprn_view(self):
         response = self.client.get(
-            "/elections/E06000049/SK11%200BQ/10008881276/boundary_changes/",
+            "/boundary_changes/CHE/935/SK11%200BQ/10008881276/",
             follow=True,
         )
         self.assertEqual(response.status_code, 200)
@@ -1163,7 +1165,7 @@ class TestPostcodeBoundaryReviewView(TestCase):
     @vcr.use_cassette("fixtures/vcr_cassettes/test_br_uprn_view.yaml")
     def test_uprn_view_wrong_postcode(self):
         response = self.client.get(
-            "/elections/E06000049/SK140BZ/10008881276/boundary_changes/",
+            "/boundary_changes/CHE/935/SK140BZ/10008881276/",
             follow=True,
         )
         self.assertEqual(response.status_code, 404)
