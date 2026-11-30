@@ -332,7 +332,7 @@ class PostcodeView(
 
         for r in boundary_reviews:
             r["boundary_change_url"] = self.make_boundary_change_url(
-                r["organisation_gss"]
+                r["organisation_official_identifier"]
             )
             if not r["effective_date"]:
                 continue
@@ -360,7 +360,7 @@ class PostcodeView(
                 return True
         return False
 
-    def make_boundary_change_url(self, org_gss):
+    def make_boundary_change_url(self, org_code):
         """
         Make the boundary change URL for a given org based on whether
         the user has provided a UPRN or not.
@@ -368,7 +368,7 @@ class PostcodeView(
         url = "postcode_boundary_review_view"
         url_kwargs = {
             "postcode": self.postcode,
-            "organisation_gss": org_gss,
+            "organisation_official_identifier": org_code,
         }
 
         if self.uprn:
@@ -614,12 +614,12 @@ class PostcodeBoundaryReviewView(PostcodeToPostsMixin, TemplateView):
         self.postcode = clean_postcode(kwargs["postcode"])
         context["postcode"] = self.postcode
         self.uprn = self.kwargs.get("uprn")
-        self.org_gss = self.kwargs.get("organisation_gss")
+        self.org_code = self.kwargs.get("organisation_official_identifier")
         ballot_dict = self.get_ballot_dict()
         org_boundary_reviews = [
             br
             for br in ballot_dict.get("boundary_reviews")
-            if br["organisation_gss"] == self.org_gss
+            if br["organisation_official_identifier"] == self.org_code
             and br["dc_stage"] == "MAP"
         ]
 
