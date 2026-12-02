@@ -331,7 +331,7 @@ class PostcodeView(
         ]
 
         for r in boundary_reviews:
-            r["boundary_change_url"] = self.make_boundary_change_url(r)
+            r["boundary_change_url"] = self.make_boundary_change_url(r["id"])
             if not r["effective_date"]:
                 continue
             r["effective_date"] = timezone.datetime.strptime(
@@ -358,18 +358,15 @@ class PostcodeView(
                 return True
         return False
 
-    def make_boundary_change_url(self, review):
+    def make_boundary_change_url(self, review_id):
         """
-        Make the boundary change URL for a given org based on whether
+        Make the boundary change URL for a given review based on whether
         the user has provided a UPRN or not.
         """
         url = "postcode_boundary_review_view"
         url_kwargs = {
             "postcode": self.postcode,
-            "organisation_official_identifier": review[
-                "organisation_official_identifier"
-            ],
-            "review_id": review["id"],
+            "review_id": review_id,
         }
 
         if self.uprn:
