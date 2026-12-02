@@ -577,14 +577,14 @@ class DummyPostcodeView(PostcodeView):
 
 class PostcodeBoundaryReviewView(PostcodeToPostsMixin, TemplateView):
     """
-    This view is used to show mappable boundary review information for a given postcode in an organisation.
+    This view is used to show mappable boundary review information for a given review.
     """
 
     template_name = "elections/boundary_reviews_view.html"
     ballot_dict = None
     postcode = None
     uprn = None
-    org_gss = None
+    review_id = None
 
     def get(self, request, *args, **kwargs):
         if not settings.SHOW_BOUNDARY_CHANGES:
@@ -609,43 +609,41 @@ class PostcodeBoundaryReviewView(PostcodeToPostsMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        self.review_id = kwargs["review_id"]
         self.postcode = clean_postcode(kwargs["postcode"])
         context["postcode"] = self.postcode
         self.uprn = self.kwargs.get("uprn")
-        self.org_code = self.kwargs.get("organisation_official_identifier")
         ballot_dict = self.get_ballot_dict()
-        org_boundary_reviews = [
-            br
-            for br in ballot_dict.get("boundary_reviews")
-            if br["organisation_official_identifier"] == self.org_code
-            and br["dc_stage"] == "MAP"
-        ]
 
-        if not org_boundary_reviews:
-            raise Http404(
-                f"No boundary reviews found for this postcode in {self.org_gss}"
-            )
+        for r in ballot_dict.get("boundary_reviews"):
+            if r["id"] == self.review_id:
+                if r["dc_stage"] != "MAP":
+                    raise Http404("Review not in MAP stage")
+                review = r
+                break
+        else:
+            raise Http404("Review not found")
 
         postcode_location_obj = json.loads(
             ballot_dict.get("postcode_location", None)
         )
         if self.uprn:
             self._ensure_consistent_postcode(postcode_location_obj)
-        for review in org_boundary_reviews:
-            review["effective_date"] = timezone.datetime.strptime(
-                review["effective_date"], "%Y-%m-%d"
-            )
-            for change in review["boundary_changes"]:
-                change["division_unit"] = DIVISION_TYPE_TO_UNIT.get(
-                    change["division_type"], "post"
-                )
-                change["election_adjective"] = (
-                    DIVISION_TYPE_TO_ELECTION_ADJECTIVE.get(
-                        change["division_type"], ""
-                    )
-                )
 
-        context["boundary_reviews"] = org_boundary_reviews
+        review["effective_date"] = timezone.datetime.strptime(
+            review["effective_date"], "%Y-%m-%d"
+        )
+        for change in review["boundary_changes"]:
+            change["division_unit"] = DIVISION_TYPE_TO_UNIT.get(
+                change["division_type"], "post"
+            )
+            change["election_adjective"] = (
+                DIVISION_TYPE_TO_ELECTION_ADJECTIVE.get(
+                    change["division_type"], ""
+                )
+            )
+
+        context["review"] = review
         context["postcode_coords"] = postcode_location_obj["geometry"][
             "coordinates"
         ]

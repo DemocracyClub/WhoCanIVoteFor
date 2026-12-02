@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block post_crumbs %}
     <li>
-        {% trans "Reviews in" %} {{ postcode }}
+        {% blocktrans with org_name=review.organisation_official_name %} {{org_name}} boundary review {% endblocktrans %}
     </li>
 {% endblock post_crumbs %}
 
