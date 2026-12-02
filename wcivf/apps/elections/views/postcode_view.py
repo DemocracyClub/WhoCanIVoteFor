@@ -7,7 +7,7 @@ from django.conf import settings
 from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.urls import reverse
 from django.utils import timezone
-from django.views.generic import TemplateView, View
+from django.views.generic import RedirectView, TemplateView, View
 from elections.constants import (
     DIVISION_TYPE_TO_ELECTION_ADJECTIVE,
     DIVISION_TYPE_TO_UNIT,
@@ -649,3 +649,35 @@ class PostcodeBoundaryReviewView(PostcodeToPostsMixin, TemplateView):
         ]
         context["nation"] = ballot_dict.get("electoral_services")["nation"]
         return context
+
+
+# TODO: Remove after May 2027
+class PostcodeBoundaryReviewRedirectView(RedirectView):
+    permanent = True
+    pattern_name = "postcode_boundary_review_view"
+    ORG_GSS_CODE_TO_REVIEW_ID = {
+        "E08000015": 951,
+        "E06000064": 568,
+        "E06000066": 959,
+        "E06000065": 955,
+        "E06000002": 844,
+        "E06000011": 943,
+        "E06000063": 973,
+        "E06000049": 935,
+        "E07000106": 785,
+    }
+
+    def get_redirect_url(self, *args, **kwargs):
+        org_gss = kwargs.pop("organisation_gss")
+        uprn = kwargs.get("uprn")
+
+        if org_gss in self.ORG_GSS_CODE_TO_REVIEW_ID:
+            kwargs["review_id"] = self.ORG_GSS_CODE_TO_REVIEW_ID[org_gss]
+            if uprn:
+                self.pattern_name = "uprn_boundary_review_view"
+            return super().get_redirect_url(*args, **kwargs)
+
+        self.pattern_name = "postcode_view"
+        if uprn:
+            self.pattern_name = "uprn_view"
+        return super().get_redirect_url(*args, **kwargs)
