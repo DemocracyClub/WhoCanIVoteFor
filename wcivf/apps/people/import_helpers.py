@@ -1,31 +1,27 @@
 import sys
 
-from django.conf import settings
+from core import ynr
 from django.utils.http import urlencode
 from elections.helpers import JsonPaginator
 from people.models import Person
 
 
 class YNRPersonImporter:
-    def __init__(self, base_url=None, params=None, stdout=None):
-        self.base_url = base_url or settings.YNR_BASE
+    def __init__(self, params=None, stdout=None):
         self.params = {"page_size": 200}
         self.stdout = stdout or sys.stdout
-        self.api_key = settings.YNR_API_KEY
-        if self.api_key:
-            self.params["auth_token"] = self.api_key
         if params:
             self.params.update(params)
 
     @property
     def import_url(self):
         querystring = urlencode(self.params)
-        return f"{self.base_url}/api/next/people/?{querystring}"
+        return f"/api/next/people/?{querystring}"
 
     @property
     def deleted_people_url(self):
         querystring = urlencode(self.params)
-        return f"{self.base_url}/api/next/logged_actions/?{querystring}"
+        return f"/api/next/logged_actions/?{querystring}"
 
     @property
     def deleted_people(self):
@@ -38,7 +34,7 @@ class YNRPersonImporter:
             yield page
 
     def paginator(self, url):
-        return JsonPaginator(page1=url, stdout=self.stdout)
+        return JsonPaginator(page1=url, stdout=self.stdout, get=ynr.get)
 
     def delete_deleted_people(self):
         deleted_ynr_pks = []

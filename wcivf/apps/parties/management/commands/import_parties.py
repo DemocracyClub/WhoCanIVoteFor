@@ -1,17 +1,14 @@
-import requests
-from django.conf import settings
+from core import ynr
 from django.core.management.base import BaseCommand
 from parties.models import Party
 
 
 class Command(BaseCommand):
     def handle(self, **options):
-        next_page = f"{settings.YNR_BASE}/api/next/parties/?page_size=200"
-        if settings.YNR_API_KEY:
-            next_page = f"{next_page}&auth_token={settings.YNR_API_KEY}"
+        next_page = "/api/next/parties/?page_size=200"
 
         while next_page:
-            req = requests.get(next_page)
+            req = ynr.get(next_page)
             results = req.json()
             self.add_parties(results)
             next_page = results.get("next")

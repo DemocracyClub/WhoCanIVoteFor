@@ -1,13 +1,13 @@
-import requests
+from core import ynr
 from django.core.management.base import BaseCommand
 from people.models import FacebookAdvert
 
 
 class Command(BaseCommand):
     def handle(self, **options):
-        url = "https://candidates.democracyclub.org.uk/api/next/facebook_adverts/?page_size=200"
+        url = "/api/next/facebook_adverts/?page_size=200"
         while url:
-            req = requests.get(url)
+            req = ynr.get(url)
             req.raise_for_status()
             results = req.json()
             self.import_ads(results.get("results", []))
