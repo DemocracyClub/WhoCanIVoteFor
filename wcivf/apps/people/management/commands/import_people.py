@@ -4,10 +4,9 @@ import shutil
 import tempfile
 from urllib.parse import urlencode
 
-import requests
+from core import ynr
 from core.helpers import show_data_on_error
 from dateutil.parser import parse
-from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from elections.import_helpers import YNRBallotImporter
@@ -129,18 +128,13 @@ class Command(BaseCommand):
         if self.options["recently_updated"] or self.options["since"]:
             params["last_updated"] = self.past_time_str
 
-            next_page = settings.YNR_BASE + "/api/next/people/?{}".format(
-                urlencode(params)
-            )
+            next_page = "/api/next/people/?{}".format(urlencode(params))
         else:
-            next_page = (
-                settings.YNR_BASE
-                + "/media/cached-api/latest/people-000001.json"
-            )
+            next_page = "/media/cached-api/latest/people-000001.json"
 
         while next_page:
             self.stdout.write("Downloading {}".format(next_page))
-            req = requests.get(next_page)
+            req = ynr.get(next_page)
             req.raise_for_status()
             page = req.text
             results = req.json()
@@ -278,12 +272,10 @@ class Command(BaseCommand):
             )
         except PersonRedirect.DoesNotExist:
             latest_person_redirect = "2000-01-01"
-        url = f"{settings.YNR_BASE}/api/next/person_redirects/?page_size=200&created={latest_person_redirect}"
-        if settings.YNR_API_KEY:
-            url = f"{url}&auth_token={settings.YNR_API_KEY}"
+        url = f"/api/next/person_redirects/?page_size=200&created={latest_person_redirect}"
         merged_ids = []
         while url:
-            resp = requests.get(url)
+            resp = ynr.get(url)
             print(url)
             resp.raise_for_status()
             page = resp.json()

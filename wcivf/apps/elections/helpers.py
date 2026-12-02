@@ -96,15 +96,18 @@ class EEHelper:
 
 
 class JsonPaginator:
-    def __init__(self, page1, stdout):
+    def __init__(self, page1, stdout, get=None):
         self.next_page = page1
         self.stdout = stdout
+        # callable used to fetch each page. Defaults to requests.get;
+        # pass ynr.get when paginating over the YNR API
+        self.get = get or requests.get
 
     def __iter__(self):
         while self.next_page:
             self.stdout.write(f"{self.next_page}\n")
 
-            r = requests.get(self.next_page)
+            r = self.get(self.next_page)
             if r.status_code != 200:
                 self.stdout.write("crashing with response:")
                 self.stdout.write(r.text)
