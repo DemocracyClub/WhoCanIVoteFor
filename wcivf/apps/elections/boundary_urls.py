@@ -1,18 +1,18 @@
 from django.urls import re_path
 
 from .views import (
-    PostcodeBoundaryReviewView,
+    PostcodeBoundaryChangeView,
 )
 
 urlpatterns = [
     re_path(
         r"^(?P<review_id>[^/]+)/(?P<postcode>[^/]+)/$",
-        PostcodeBoundaryReviewView.as_view(),
-        name="postcode_boundary_review_view",
+        PostcodeBoundaryChangeView.as_view(),
+        name="postcode_boundary_change_view",
     ),
     re_path(
         r"^(?P<review_id>[^/]+)/(?P<postcode>[^/]+)/(?P<uprn>[^/]+)/$",
-        PostcodeBoundaryReviewView.as_view(),
-        name="uprn_boundary_review_view",
+        PostcodeBoundaryChangeView.as_view(),
+        name="uprn_boundary_change_view",
     ),
 ]

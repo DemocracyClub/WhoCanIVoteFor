@@ -10,7 +10,7 @@ from .views import (
     ElectionsView,
     ElectionView,
     PartyListView,
-    PostcodeBoundaryReviewRedirectView,
+    PostcodeBoundaryChangeRedirectView,
     PostcodeiCalView,
     PostcodeView,
     PostView,
@@ -94,13 +94,13 @@ urlpatterns = [
     ),
     re_path(
         r"^(?P<organisation_gss>[^/]+)/(?P<postcode>[^/]+)/boundary_changes/$",
-        PostcodeBoundaryReviewRedirectView.as_view(),
-        name="postcode_boundary_review_redirect",
+        PostcodeBoundaryChangeRedirectView.as_view(),
+        name="postcode_boundary_change_redirect",
     ),
     re_path(
         r"^(?P<organisation_gss>[^/]+)/(?P<postcode>[^/]+)/(?P<uprn>[^/]+)/boundary_changes/$",
-        PostcodeBoundaryReviewRedirectView.as_view(),
-        name="uprn_boundary_review_redirect",
+        PostcodeBoundaryChangeRedirectView.as_view(),
+        name="uprn_boundary_change_redirect",
     ),
     re_path(
         r"^(?P<postcode>[^/]+)/(?P<uprn>[^/]+)/$",
