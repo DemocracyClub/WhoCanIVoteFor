@@ -7,7 +7,7 @@ import csv
 import datetime
 
 import requests
-from django.conf import settings
+from core import ynr
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from people.models import AssociatedCompany, Person
@@ -49,8 +49,8 @@ class Command(BaseCommand):
             # if this person doesn't exist in WhoCIVF
             # this could be due to a merge.
             # See if we can get an alternative person id from YNR
-            url = settings.YNR_BASE + "/api/v0.9/person_redirects/" + person_id
-            req = requests.get(url)
+            url = f"/api/v0.9/person_redirects/{person_id}"
+            req = ynr.get(url)
             result = req.json()
 
             if "new_person_id" not in result:
