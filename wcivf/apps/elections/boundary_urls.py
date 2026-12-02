@@ -6,12 +6,12 @@ from .views import (
 
 urlpatterns = [
     re_path(
-        r"^(?P<review_id>[^/]+)/(?P<postcode>[^/]+)/$",
+        r"^divisions/(?P<review_id>[^/]+)/(?P<postcode>[^/]+)/$",
         PostcodeBoundaryChangeView.as_view(),
         name="postcode_boundary_change_view",
     ),
     re_path(
-        r"^(?P<review_id>[^/]+)/(?P<postcode>[^/]+)/(?P<uprn>[^/]+)/$",
+        r"^divisions/(?P<review_id>[^/]+)/(?P<postcode>[^/]+)/(?P<uprn>[^/]+)/$",
         PostcodeBoundaryChangeView.as_view(),
         name="uprn_boundary_change_view",
     ),
