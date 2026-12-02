@@ -363,14 +363,14 @@ class PostcodeView(
         Make the boundary change URL for a given review based on whether
         the user has provided a UPRN or not.
         """
-        url = "postcode_boundary_review_view"
+        url = "postcode_boundary_change_view"
         url_kwargs = {
             "postcode": self.postcode,
             "review_id": review_id,
         }
 
         if self.uprn:
-            url = "uprn_boundary_review_view"
+            url = "uprn_boundary_change_view"
             url_kwargs["uprn"] = self.uprn
 
         return reverse(url, kwargs=url_kwargs)
@@ -575,9 +575,9 @@ class DummyPostcodeView(PostcodeView):
         return dummy_polling_station
 
 
-class PostcodeBoundaryReviewView(PostcodeToPostsMixin, TemplateView):
+class PostcodeBoundaryChangeView(PostcodeToPostsMixin, TemplateView):
     """
-    This view is used to show mappable boundary review information for a given review.
+    This view is used to show a mappable division boundary changes for a postcode in a given review.
     """
 
     template_name = "elections/boundary_reviews_view.html"
@@ -652,9 +652,9 @@ class PostcodeBoundaryReviewView(PostcodeToPostsMixin, TemplateView):
 
 
 # TODO: Remove after May 2027
-class PostcodeBoundaryReviewRedirectView(RedirectView):
+class PostcodeBoundaryChangeRedirectView(RedirectView):
     permanent = True
-    pattern_name = "postcode_boundary_review_view"
+    pattern_name = "postcode_boundary_change_view"
     ORG_GSS_CODE_TO_REVIEW_ID = {
         "E08000015": 951,
         "E06000064": 568,
@@ -674,7 +674,7 @@ class PostcodeBoundaryReviewRedirectView(RedirectView):
         if org_gss in self.ORG_GSS_CODE_TO_REVIEW_ID:
             kwargs["review_id"] = self.ORG_GSS_CODE_TO_REVIEW_ID[org_gss]
             if uprn:
-                self.pattern_name = "uprn_boundary_review_view"
+                self.pattern_name = "uprn_boundary_change_view"
             return super().get_redirect_url(*args, **kwargs)
 
         self.pattern_name = "postcode_view"

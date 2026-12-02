@@ -1124,7 +1124,7 @@ class TestPostcodeiCalView:
 
 
 @override_settings(SHOW_BOUNDARY_CHANGES=True)
-class TestPostcodeBoundaryReviewView(TestCase):
+class TestPostcodeBoundaryChangeView(TestCase):
     @vcr.use_cassette("fixtures/vcr_cassettes/test_br_postcode_view.yaml")
     def test_postcode_view(self):
         response = self.client.get(
