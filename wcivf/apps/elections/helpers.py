@@ -97,10 +97,17 @@ class EEHelper:
 
 class JsonPaginator:
     def __init__(self, page1, stdout, get=None):
+        """
+        Initialize the paginator
+
+        :param page1: URL of the first page to fetch.
+        :param stdout: Output stream for logging.
+        :param get: Optional callable to fetch each page.
+                    Defaults to requests.get if not provided.
+                    Pass ynr.get when paginating over the YNR API
+        """
         self.next_page = page1
         self.stdout = stdout
-        # callable used to fetch each page. Defaults to requests.get;
-        # pass ynr.get when paginating over the YNR API
         self.get = get or requests.get
 
     def __iter__(self):
