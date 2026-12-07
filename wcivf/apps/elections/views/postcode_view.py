@@ -7,7 +7,7 @@ from django.conf import settings
 from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.urls import reverse
 from django.utils import timezone
-from django.views.generic import TemplateView, View
+from django.views.generic import RedirectView, TemplateView, View
 from elections.constants import (
     DIVISION_TYPE_TO_ELECTION_ADJECTIVE,
     DIVISION_TYPE_TO_UNIT,
@@ -331,9 +331,7 @@ class PostcodeView(
         ]
 
         for r in boundary_reviews:
-            r["boundary_change_url"] = self.make_boundary_change_url(
-                r["organisation_gss"]
-            )
+            r["boundary_change_url"] = self.make_boundary_change_url(r["id"])
             if not r["effective_date"]:
                 continue
             r["effective_date"] = timezone.datetime.strptime(
@@ -360,19 +358,19 @@ class PostcodeView(
                 return True
         return False
 
-    def make_boundary_change_url(self, org_gss):
+    def make_boundary_change_url(self, review_id):
         """
-        Make the boundary change URL for a given org based on whether
+        Make the boundary change URL for a given review based on whether
         the user has provided a UPRN or not.
         """
-        url = "postcode_boundary_review_view"
+        url = "postcode_boundary_change_view"
         url_kwargs = {
             "postcode": self.postcode,
-            "organisation_gss": org_gss,
+            "review_id": review_id,
         }
 
         if self.uprn:
-            url = "uprn_boundary_review_view"
+            url = "uprn_boundary_change_view"
             url_kwargs["uprn"] = self.uprn
 
         return reverse(url, kwargs=url_kwargs)
@@ -577,16 +575,16 @@ class DummyPostcodeView(PostcodeView):
         return dummy_polling_station
 
 
-class PostcodeBoundaryReviewView(PostcodeToPostsMixin, TemplateView):
+class PostcodeBoundaryChangeView(PostcodeToPostsMixin, TemplateView):
     """
-    This view is used to show mappable boundary review information for a given postcode in an organisation.
+    This view is used to show a mappable division boundary changes for a postcode in a given review.
     """
 
     template_name = "elections/boundary_reviews_view.html"
     ballot_dict = None
     postcode = None
     uprn = None
-    org_gss = None
+    review_id = None
 
     def get(self, request, *args, **kwargs):
         if not settings.SHOW_BOUNDARY_CHANGES:
@@ -611,45 +609,75 @@ class PostcodeBoundaryReviewView(PostcodeToPostsMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        self.review_id = kwargs["review_id"]
         self.postcode = clean_postcode(kwargs["postcode"])
         context["postcode"] = self.postcode
         self.uprn = self.kwargs.get("uprn")
-        self.org_gss = self.kwargs.get("organisation_gss")
         ballot_dict = self.get_ballot_dict()
-        org_boundary_reviews = [
-            br
-            for br in ballot_dict.get("boundary_reviews")
-            if br["organisation_gss"] == self.org_gss
-            and br["dc_stage"] == "MAP"
-        ]
 
-        if not org_boundary_reviews:
-            raise Http404(
-                f"No boundary reviews found for this postcode in {self.org_gss}"
-            )
+        for r in ballot_dict.get("boundary_reviews"):
+            if r["id"] == self.review_id:
+                if r["dc_stage"] != "MAP":
+                    raise Http404("Review not in MAP stage")
+                review = r
+                break
+        else:
+            raise Http404("Review not found")
 
         postcode_location_obj = json.loads(
             ballot_dict.get("postcode_location", None)
         )
         if self.uprn:
             self._ensure_consistent_postcode(postcode_location_obj)
-        for review in org_boundary_reviews:
-            review["effective_date"] = timezone.datetime.strptime(
-                review["effective_date"], "%Y-%m-%d"
-            )
-            for change in review["boundary_changes"]:
-                change["division_unit"] = DIVISION_TYPE_TO_UNIT.get(
-                    change["division_type"], "post"
-                )
-                change["election_adjective"] = (
-                    DIVISION_TYPE_TO_ELECTION_ADJECTIVE.get(
-                        change["division_type"], ""
-                    )
-                )
 
-        context["boundary_reviews"] = org_boundary_reviews
+        review["effective_date"] = timezone.datetime.strptime(
+            review["effective_date"], "%Y-%m-%d"
+        )
+        for change in review["boundary_changes"]:
+            change["division_unit"] = DIVISION_TYPE_TO_UNIT.get(
+                change["division_type"], "post"
+            )
+            change["election_adjective"] = (
+                DIVISION_TYPE_TO_ELECTION_ADJECTIVE.get(
+                    change["division_type"], ""
+                )
+            )
+
+        context["review"] = review
         context["postcode_coords"] = postcode_location_obj["geometry"][
             "coordinates"
         ]
         context["nation"] = ballot_dict.get("electoral_services")["nation"]
         return context
+
+
+# TODO: Remove after May 2027
+class PostcodeBoundaryChangeRedirectView(RedirectView):
+    permanent = True
+    pattern_name = "postcode_boundary_change_view"
+    ORG_GSS_CODE_TO_REVIEW_ID = {
+        "E08000015": 951,
+        "E06000064": 568,
+        "E06000066": 959,
+        "E06000065": 955,
+        "E06000002": 844,
+        "E06000011": 943,
+        "E06000063": 973,
+        "E06000049": 935,
+        "E07000106": 785,
+    }
+
+    def get_redirect_url(self, *args, **kwargs):
+        org_gss = kwargs.pop("organisation_gss")
+        uprn = kwargs.get("uprn")
+
+        if org_gss in self.ORG_GSS_CODE_TO_REVIEW_ID:
+            kwargs["review_id"] = self.ORG_GSS_CODE_TO_REVIEW_ID[org_gss]
+            if uprn:
+                self.pattern_name = "uprn_boundary_change_view"
+            return super().get_redirect_url(*args, **kwargs)
+
+        self.pattern_name = "postcode_view"
+        if uprn:
+            self.pattern_name = "uprn_view"
+        return super().get_redirect_url(*args, **kwargs)

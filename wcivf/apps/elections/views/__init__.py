@@ -1,6 +1,7 @@
 from .postcode_view import (  # noqa F401
     PostcodeView,
     PostcodeiCalView,
-    PostcodeBoundaryReviewView,
+    PostcodeBoundaryChangeView,
+    PostcodeBoundaryChangeRedirectView,
 )
 from .election_views import *  # noqa

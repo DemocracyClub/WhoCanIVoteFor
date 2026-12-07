@@ -21,7 +21,7 @@ interactions:
         Registration Officer\r\nP.O. Box 503\r\nTown Hall"},"postcode_location":{"type":"Feature","properties":{"postcode":"TS2
         1YE"},"geometry":{"type":"Point","coordinates":[-1.2449562,54.5758651]}},"boundary_reviews":[{"id":"844","dc_stage":"MAP","consultation_url":"http://www.lgbce.org.uk/all-reviews/middlesbrough","effective_date":"2027-05-06","legislation_title":"The
         Middlesbrough (Electoral Changes) Order 2025","organisation_name":"Middlesbrough
-        Borough Council","organisation_official_name":"Middlesbrough Borough Council","organisation_gss":"E06000002","boundary_changes":[{"change_scenario":"NAME_CHANGED","division_type":"UTW","new_division_official_identifier":"MDB:ayresome-and-newport","new_division_slug":"ayresome-newport","new_division_name":"Ayresome
+        Borough Council","organisation_official_name":"Middlesbrough Borough Council","organisation_gss":"E06000002","organisation_official_identifier":"MDB","boundary_changes":[{"change_scenario":"NAME_CHANGED","division_type":"UTW","new_division_official_identifier":"MDB:ayresome-and-newport","new_division_slug":"ayresome-newport","new_division_name":"Ayresome
         & Newport","new_divisionset_pmtiles_url":"https://s3.eu-west-2.amazonaws.com/ee.public.data/pmtiles-store/middlesbrough_846_536ef76835ffe488202a14bf517907f8.pmtiles","old_division_official_identifier":"gss:E05009866","old_division_slug":"newport","old_division_name":"Newport","old_divisionset_pmtiles_url":"https://s3.eu-west-2.amazonaws.com/ee.public.data/pmtiles-store/middlesbrough_834_83d42e6b66600808c0b9e1a65348e8c8.pmtiles","related_ballots":[]}]}]}'
     headers:
       Connection:
