@@ -26,6 +26,13 @@ class TestYNRGet(TestCase):
             headers={"Authorization": "Token secret"},
         )
 
+    def test_rejects_absolute_url_for_another_base(self):
+        with self.assertRaises(ValueError):
+            ynr.get(
+                "https://harvest-credentials.steal-all-your-important-stuff.com/api/next/people"
+            )
+        self.mock_get.assert_not_called()
+
     def test_preserves_extra_headers(self):
         ynr.get("/foo", headers={"Accept": "application/json"})
         self.mock_get.assert_called_once_with(
