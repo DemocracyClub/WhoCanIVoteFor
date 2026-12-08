@@ -3,6 +3,7 @@ import re
 import sys
 from urllib.parse import urlencode
 
+from core import ynr
 from django.conf import settings
 from django.core.validators import URLValidator
 from django.db import transaction
@@ -195,8 +196,6 @@ class YNRBallotImporter:
         exclude_candidacies=False,
         force_metadata=False,
         recently_updated=False,
-        base_url=None,
-        api_key=None,
         default_params=None,
     ):
         self.stdout = stdout
@@ -209,13 +208,11 @@ class YNRBallotImporter:
         self.exclude_candidacies = exclude_candidacies
         self.force_metadata = force_metadata
         self.recently_updated = recently_updated
-        self.base_url = base_url or settings.YNR_BASE
-        self.api_key = api_key or settings.YNR_API_KEY
         self.default_params = default_params or {"page_size": 200}
 
     @time_function_length
     def get_paginator(self, page1):
-        return JsonPaginator(page1, self.stdout)
+        return JsonPaginator(page1, self.stdout, get=ynr.get)
 
     @time_function_length
     def get_last_updated(self):
@@ -251,9 +248,6 @@ class YNRBallotImporter:
         """
         params = params or {}
 
-        if self.api_key:
-            params["auth_token"] = self.api_key
-
         if self.current_only:
             params["current"] = True
 
@@ -268,17 +262,15 @@ class YNRBallotImporter:
     @property
     def import_url(self):
         """
-        Use cached data if a full import, unless base_url is using locahost
+        Use cached data if a full import, unless YNR_BASE is using locahost
         """
-        if self.is_full_import and not self.base_url.startswith(
+        if self.is_full_import and not settings.YNR_BASE.startswith(
             "http://localhost"
         ):
-            return (
-                f"{self.base_url}/media/cached-api/latest/ballots-000001.json"
-            )
+            return "/media/cached-api/latest/ballots-000001.json"
 
         querystring = urlencode(self.params)
-        return f"{self.base_url}/api/next/ballots/?{querystring}"
+        return f"/api/next/ballots/?{querystring}"
 
     @property
     def should_run_post_ballot_import_tasks(self):

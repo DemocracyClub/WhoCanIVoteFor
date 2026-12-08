@@ -1,7 +1,6 @@
 import sys
 
 import pytest
-from django.conf import settings
 from django.utils import timezone
 from elections.helpers import (
     EEHelper,
@@ -86,6 +85,34 @@ class TestEEHelper:
         postelection_filter.return_value.delete.assert_called_once()
 
 
+class TestJsonPaginator:
+    @staticmethod
+    def _response(mocker, data):
+        response = mocker.Mock(status_code=200)
+        response.json.return_value = data
+        return response
+
+    def test_uses_requests_get_by_default(self, mocker):
+        mock_get = mocker.patch(
+            "elections.helpers.requests.get",
+            return_value=self._response(mocker, {"results": [1]}),
+        )
+        pages = list(JsonPaginator("http://example.com/", mocker.Mock()))
+        assert pages == [{"results": [1]}]
+        mock_get.assert_called_once_with("http://example.com/")
+
+    def test_uses_custom_get_for_all_pages(self, mocker):
+        get = mocker.Mock(
+            side_effect=[
+                self._response(mocker, {"next": "/page2", "results": [1]}),
+                self._response(mocker, {"next": None, "results": [2]}),
+            ]
+        )
+        pages = list(JsonPaginator("/page1", mocker.Mock(), get=get))
+        assert [p["results"] for p in pages] == [[1], [2]]
+        assert [c.args[0] for c in get.call_args_list] == ["/page1", "/page2"]
+
+
 class TestYNRBallotImporter:
     @pytest.fixture
     def importer(self, mocker):
@@ -126,9 +153,7 @@ class TestYNRBallotImporter:
         importer.do_import(params=None)
         importer.ee_helper.prewarm_cache.assert_called_once_with(current=True)
 
-        expected_url = (
-            f"{settings.YNR_BASE}/media/cached-api/latest/ballots-000001.json"
-        )
+        expected_url = "/media/cached-api/latest/ballots-000001.json"
         importer.get_paginator.assert_called_once_with(expected_url)
         importer.add_ballots.assert_called_once()
         importer.attach_cancelled_ballot_info.assert_called_once()
@@ -143,7 +168,9 @@ class TestYNRBallotImporter:
         importer.do_import(params={"election_date": "2021-05-06"})
         importer.ee_helper.prewarm_cache.assert_not_called()
 
-        expected_url = f"{settings.YNR_BASE}/api/next/ballots/?election_date=2021-05-06&page_size=200"
+        expected_url = (
+            "/api/next/ballots/?election_date=2021-05-06&page_size=200"
+        )
         importer.get_paginator.assert_called_once_with(expected_url)
         importer.add_ballots.assert_called_once()
         importer.attach_cancelled_ballot_info.assert_not_called()
@@ -160,9 +187,7 @@ class TestYNRBallotImporter:
         importer.do_import(params=None)
         importer.ee_helper.prewarm_cache.assert_called_once_with(current=True)
 
-        expected_url = (
-            f"{settings.YNR_BASE}/api/next/ballots/?current=True&page_size=200"
-        )
+        expected_url = "/api/next/ballots/?current=True&page_size=200"
         importer.get_paginator.assert_called_once_with(expected_url)
         importer.add_ballots.assert_called_once()
         # this gets called when current_only used
@@ -216,13 +241,11 @@ class TestYNRBallotImporter:
         result = importer.build_params(params=None)
         assert result == {"last_updated": ts.isoformat(), "page_size": 200}
 
-        importer.api_key = "test_api_key"
         result = importer.build_params(params={"foo": "bar"})
         assert result == {
             "last_updated": ts.isoformat(),
             "page_size": 200,
             "foo": "bar",
-            "auth_token": "test_api_key",
         }
 
     def test_should_run_post_ballot_import_tasks(
@@ -274,8 +297,17 @@ class TestYNRBallotImporter:
                     new=full_import,
                 )
                 importer.params = case["params"]
-                expected = f"{settings.YNR_BASE}{case['url']}"
-                assert importer.import_url == expected
+                assert importer.import_url == case["url"]
+
+    def test_import_url_localhost_skips_cache(self, importer, settings, mocker):
+        settings.YNR_BASE = "http://localhost:8000"
+        mocker.patch.object(
+            importer.__class__,
+            "is_full_import",
+            new=mocker.PropertyMock(return_value=True),
+        )
+        importer.params = {}
+        assert importer.import_url == "/api/next/ballots/?"
 
     def test_add_replaced_ballot(self, importer, mocker, subtests):
         ballot = mocker.Mock()

@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.db.models import QuerySet
 from elections.helpers import JsonPaginator
 from people.import_helpers import YNRPersonImporter
@@ -7,16 +6,12 @@ from people.models import Person
 
 class TestYNRPersonImporter:
     def test_importer_init(self):
-        importer = YNRPersonImporter(
-            base_url="http://example.com", params={"foo": "bar"}
-        )
+        importer = YNRPersonImporter(params={"foo": "bar"})
         assert importer.params == {"foo": "bar", "page_size": 200}
-        assert importer.base_url == "http://example.com"
 
     def test_import_url(self):
-        params = {"foo": "bar", "auth_token": "1234"}
-        importer = YNRPersonImporter(params=params)
-        expected = f"{settings.YNR_BASE}/api/next/people/?page_size=200&foo=bar&auth_token=1234"
+        importer = YNRPersonImporter(params={"foo": "bar"})
+        expected = "/api/next/people/?page_size=200&foo=bar"
         assert importer.import_url == expected
 
     def test_paginator(self):
@@ -38,7 +33,7 @@ class TestYNRPersonImporter:
         }
         importer = YNRPersonImporter(params=params)
 
-        expected = f"{settings.YNR_BASE}/api/next/logged_actions/?page_size=200&created=2021-10-26&action_type=person-delete"
+        expected = "/api/next/logged_actions/?page_size=200&created=2021-10-26&action_type=person-delete"
         assert importer.deleted_people_url == expected
 
     def test_deleted_people(self, mocker):
