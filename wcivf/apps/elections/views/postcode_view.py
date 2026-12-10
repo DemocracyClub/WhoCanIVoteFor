@@ -323,11 +323,12 @@ class PostcodeView(
         Add reviews to context with org boundary change url and
         match boundary reviews with ballots to postelections.
         """
-        # Exclude boundary reviews at stages we haven't planned for yet
+        # Only include boundary reviews we have planned for
         boundary_reviews = [
             r
             for r in boundary_reviews
             if r.get("dc_stage") in ["MAP", "CONSULTATION"]
+            and r.get("reviewing_authority")["short_name"] == "LGBCE"
         ]
 
         for r in boundary_reviews:
