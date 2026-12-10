@@ -1,11 +1,11 @@
 {% load i18n %}
-{% with org_name=r.organisation_official_name date=r.effective_date|date:"j M Y" %}
+{% with org_official_name=r.organisation_official_name org_name=r.organisation_name date=r.effective_date|date:"j M Y" %}
     {% if r.dc_stage == "MAP" %}
         <p>
             {% if r.reviewing_authority.short_name == "SELF-WLS" %}
-                {% blocktrans trimmed %}{{ org_name }} has undertaken a boundary review. {% endblocktrans %}
+                {% blocktrans trimmed %}{{ org_official_name }} has undertaken a boundary review. {% endblocktrans %}
             {% else %}
-                {% blocktrans trimmed %}{{ org_name }} has undergone an independent boundary review. {% endblocktrans %}
+                {% blocktrans trimmed %}{{ org_official_name }} has undergone an independent boundary review. {% endblocktrans %}
             {% endif %}
             {% blocktrans trimmed %} The review will modify {{ org_name }}'s electoral boundaries for elections held on and after {{ date }}. {% endblocktrans %}
         </p>
@@ -14,7 +14,7 @@
     {% else %}
         {% blocktrans trimmed with url=r.consultation_url %}
             <p>
-                {{ org_name }} is undergoing an independent boundary review to take account of changes in the number and distribution of people eligible to vote since the boundaries were last reviewed, as well as to reflect wider statutory criteria. It will modify {{ org_name }}'s electoral boundaries for future elections.
+                {{ org_official_name }} is undergoing an independent boundary review to take account of changes in the number and distribution of people eligible to vote since the boundaries were last reviewed, as well as to reflect wider statutory criteria. It will modify {{ org_name }}'s electoral boundaries for future elections.
             </p>
             <p>
                 Find out more on the <a href="{{ url }}">review website</a>.
