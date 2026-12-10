@@ -328,7 +328,8 @@ class PostcodeView(
             r
             for r in boundary_reviews
             if r.get("dc_stage") in ["MAP", "CONSULTATION"]
-            and r.get("reviewing_authority")["short_name"] == "LGBCE"
+            and r.get("reviewing_authority")["short_name"]
+            in ["LGBCE", "DBCC", "SELF-WLS", "BCNI"]
         ]
 
         for r in boundary_reviews:
