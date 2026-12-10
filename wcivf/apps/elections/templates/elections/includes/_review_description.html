@@ -1,0 +1,14 @@
+{% load i18n %}
+<p>
+    {% blocktrans trimmed with  org_name=review.organisation_official_name consultation_url=review.consultation_url%}
+        The Local Government Boundary Commission for England (LGBCE) has recently completed a review of {{ org_name }} boundaries.
+        This has been done to take account of changes in the number and distribution of people eligible to vote since the boundaries were last reviewed,
+        as well as to reflect the Commission's wider statutory criteria.
+        You can read the final report and recommendations on the <a href="{{ consultation_url }}">LGBCE website</a>.
+    {% endblocktrans %}
+</p>
+<p>
+    {% blocktrans trimmed with  date=review.effective_date|date:"j M Y" %}
+        <strong>The recommendations are due to take effect on {{ date }}.</strong>
+    {% endblocktrans %}
+</p>
