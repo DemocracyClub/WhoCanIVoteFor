@@ -1,11 +1,32 @@
 {% load i18n %}
 <p>
-    {% blocktrans trimmed with  org_name=review.organisation_official_name consultation_url=review.consultation_url%}
-        The Local Government Boundary Commission for England (LGBCE) has recently completed a review of {{ org_name }} boundaries.
-        This has been done to take account of changes in the number and distribution of people eligible to vote since the boundaries were last reviewed,
-        as well as to reflect the Commission's wider statutory criteria.
-        You can read the final report and recommendations on the <a href="{{ consultation_url }}">LGBCE website</a>.
-    {% endblocktrans %}
+    {% if review.reviewing_authority.short_name == "LGBCE" %}
+        {% blocktrans trimmed with  org_name=review.organisation_official_name consultation_url=review.consultation_url%}
+            The Local Government Boundary Commission for England (LGBCE) has recently completed a review of {{ org_name }} boundaries.
+            This has been done to take account of changes in the number and distribution of people eligible to vote since the boundaries were last reviewed,
+            as well as to reflect the Commission's wider statutory criteria.
+            You can read the final report and recommendations on the <a href="{{ consultation_url }}">LGBCE website</a>.
+        {% endblocktrans %}
+    {% elif review.reviewing_authority.short_name == "DBCC" %}
+        {% blocktrans trimmed with org_name=review.organisation_official_name consultation_url=review.consultation_url%}
+            The Democracy Boundary Commission Cymru (DBCC) has recently completed a review of {{ org_name }} boundaries.
+            This has been done to take account of changes in the number and distribution of people eligible to vote since the boundaries were last reviewed.
+            You can read the final report and recommendations on the <a href="{{ consultation_url }}">DBCC website</a>.
+        {% endblocktrans %}
+    {% elif review.reviewing_authority.short_name == "SELF-WLS" %}
+        {% blocktrans trimmed with org_name=review.organisation_official_name consultation_url=review.consultation_url%}
+            {{ org_name }} has recently completed a review of their community boundaries.
+            This is done routinely to reflect the changing nature of communities and to ensure fair and equal democratic representation.
+            You can read the final report and recommendations on the <a href="{{ consultation_url }}">Democracy and Boundary Commission Cymru website</a>.
+        {% endblocktrans %}
+    {% elif review.reviewing_authority.short_name == "BCNI" %}
+        {% blocktrans trimmed with org_name=review.organisation_official_name consultation_url=review.consultation_url%}
+            In 2023, the Boundary Commission for Northern Ireland (BCNI) completed a review of parliamentary constituency boundaries in Northern Ireland.
+            You can read more about the process, including the final report,
+            on the <a href="https://www.boundarycommission.org.uk/2023-review-parliamentary-constituencies">BCNI website</a>.
+            The recommendations in that report also apply automatically to Northern Ireland Assembly constituencies.
+        {% endblocktrans %}
+    {% endif %}
 </p>
 <p>
     {% blocktrans trimmed with  date=review.effective_date|date:"j M Y" %}
