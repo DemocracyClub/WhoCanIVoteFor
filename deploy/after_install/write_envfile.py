@@ -11,8 +11,12 @@ client = boto3.client("ssm", region_name="eu-west-2")
 
 
 def get_parameter_store_names() -> List:
-    response = client.describe_parameters(MaxResults=50)
-    return [param["Name"] for param in response["Parameters"]]
+    paginator = client.get_paginator("describe_parameters")
+    return [
+        param["Name"]
+        for page in paginator.paginate()
+        for param in page["Parameters"]
+    ]
 
 
 def get_parameter_store_vars() -> Dict:
