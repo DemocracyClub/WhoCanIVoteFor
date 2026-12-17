@@ -1,4 +1,5 @@
 from django.core.management.base import BaseCommand
+from django.db.models import Q
 from elections.models import PostElection
 from elections.wikipedia_map import ballot_to_wikipedia
 from people.helpers import get_wikipedia_extract
@@ -16,8 +17,23 @@ class Command(BaseCommand):
             help="Only import bios for current candidates",
         )
 
+    def clear_bios_without_wikipedia_url(self):
+        """Remove bios left behind after a Wikipedia URL is deleted.
+
+        The YNR sync can clear wikipedia_url without clearing wikipedia_bio
+        when the row is updated outside Person.save(). People with no URL are
+        skipped by the import loop below, so clear those bios here.
+        """
+        missing_url = Q(wikipedia_url__isnull=True) | Q(wikipedia_url="")
+        Person.objects.filter(missing_url).exclude(
+            wikipedia_bio__isnull=True
+        ).update(wikipedia_bio=None)
+
     def update_people(self, current):
-        people = Person.objects.exclude(wikipedia_url=None)
+        self.clear_bios_without_wikipedia_url()
+
+        missing_url = Q(wikipedia_url__isnull=True) | Q(wikipedia_url="")
+        people = Person.objects.exclude(missing_url)
         if current:
             current_candidacies = PersonPost.objects.current()
             people = (
