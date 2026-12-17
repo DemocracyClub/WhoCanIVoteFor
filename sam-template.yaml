@@ -561,7 +561,7 @@ Resources:
           Arn: !GetAtt WCIVFJobsQueue.Arn
           SqsParameters:
             MessageGroupId: wcivf-jobs
-          Input: '{"command": "import_local_parties", "args": ["--date=2026-05-07"]}'
+          Input: '{"command": "import_local_parties", "args": ["--date=2027-05-06"]}'
 Outputs:
   WCIVFControllerFunctionArn:
     Description: "WCIVF Controller Lambda Function ARN"

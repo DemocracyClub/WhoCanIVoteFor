@@ -131,7 +131,7 @@ class LocalPartyImporter(ReadFromUrlMixin, ReadFromFileMixin):
                 "homepage": row["Website"].strip(),
                 "email": row["Email"].strip(),
                 "is_local": country == "Local",
-                "youtube_profile_url": row["Party broadcast"].strip(),
+                "youtube_profile_url": row["Youtube"].strip(),
                 "contact_page_url": row["Contact page"].strip(),
                 "file_url": file_url,
             }
