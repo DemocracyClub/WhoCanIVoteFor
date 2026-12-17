@@ -46,19 +46,9 @@
     <div class="ds-stack">
         <div class="ds-stack-smaller">
             <h2>{% blocktrans trimmed with org_name=review.organisation_official_name %} {{ org_name }} has new boundaries{% endblocktrans %}</h3>
-            <p>
-                {% blocktrans trimmed with  org_name=review.organisation_official_name consultation_url=review.consultation_url%}
-                    The Local Government Boundary Commission for England (LGBCE) has recently completed a review of {{ org_name }} boundaries.
-                    This has been done to take account of changes in the number and distribution of people eligible to vote since the boundaries were last reviewed,
-                    as well as to reflect the Commission's wider statutory criteria.
-                    You can read their final report and recommendations on the <a href="{{ consultation_url }}">LGBCE website</a>.
-                {% endblocktrans %}
-            </p>
-            <p>
-                {% blocktrans trimmed with  date=review.effective_date|date:"j M Y" %}
-                    <strong>The recommendations are due to take effect on {{ date }}.</strong>
-                {% endblocktrans %}
-            </p>
+            <div>
+                {% include 'elections/includes/_review_description.html' %}
+            </div>
             {% for change in review.boundary_changes %}
                 {% with change_scenario=change.change_scenario map_element_id_start=review.id|add:"-"|add:change.division_type  division_unit=change.division_unit election_adj=change.election_adjective %}
                     {% if change_scenario == "NO_CHANGE" %}
